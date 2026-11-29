@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Simulado 47º Exame da OAB — Prova Tipo 1</title>
+  <meta name="description" content="Simulado interativo offline-first do 47º Exame de Ordem Unificado (OAB — Prova Tipo 1 Branca) com 80 questões, gabarito definitivo, filtros por disciplina e cronômetro.">
+  <meta name="theme-color" content="#0a0a12">
+  <meta name="color-scheme" content="dark">
+
+  <!-- PWA / Mobile App Meta -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OAB 47º">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- Fontes (cacheadas pelo Service Worker com fallback local) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Barra Superior Compacta e Sticky -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">47º</span>
+        <div class="brand-text">
+          <h1 class="brand-title">Simulado OAB · 47º Exame</h1>
+          <p class="brand-sub">Caderno Tipo 1 – Branca · 80 questões</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-timer" class="pill-btn pill-cyan" aria-label="Iniciar ou pausar cronômetro">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+          <span id="timer-label">05:00:00</span>
+        </button>
+
+        <div class="font-controls" role="group" aria-label="Tamanho do texto">
+          <button type="button" id="btn-font-dec" class="icon-btn" title="Diminuir fonte" aria-label="Diminuir tamanho da fonte">A-</button>
+          <button type="button" id="btn-font-inc" class="icon-btn" title="Aumentar fonte" aria-label="Aumentar tamanho da fonte">A+</button>
+        </div>
+
+        <button type="button" id="btn-install" class="pill-btn pill-primary" hidden>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>Instalar App</span>
+        </button>
+
+        <button type="button" id="btn-open-drawer" class="pill-btn mobile-only" aria-controls="sidebar-drawer" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>Painel</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mini faixa de aprovação sempre visível no mobile -->
+    <div class="mobile-hud-strip" aria-label="Resumo rápido de desempenho">
+      <div class="strip-item">
+        <span class="strip-label">Pts</span>
+        <strong id="m-stat-correct" class="is-cyan">1/80</strong>
+      </div>
+      <div class="strip-item">
+        <span class="strip-label">Erros</span>
+        <strong id="m-stat-wrong" class="is-error">0</strong>
+      </div>
+      <div class="strip-item">
+        <span class="strip-label">Aprov.</span>
+        <strong id="m-stat-pct" class="is-pink">0%</strong>
+      </div>
+      <div class="strip-item strip-goal">
+        <strong id="m-stat-remaining" class="is-yellow">Faltam 39</strong>
+      </div>
+      <button type="button" id="btn-toggle-hud" class="strip-expand" aria-expanded="false" aria-controls="hud-section" title="Mostrar métricas detalhadas">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Painel de Métricas e Termômetro (sempre aberto no desktop, expansível no mobile) -->
+    <section id="hud-section" class="hud-section" aria-label="Métricas de desempenho">
+      <div class="hud-grid">
+        <div class="metric-card is-cyan">
+          <span class="metric-label">Pontuação (c/ Q47*)</span>
+          <span id="stat-correct" class="metric-value is-cyan">1 / 80</span>
+          <span id="stat-correct-sub" class="metric-caption">Inclui 1 pt da Q47 anulada</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Erros</span>
+          <span id="stat-wrong" class="metric-value is-error">0</span>
+          <span id="stat-answered-sub" class="metric-caption">0 de 80 marcadas</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Aproveitamento</span>
+          <span id="stat-pct" class="metric-value is-pink">0%</span>
+          <span id="stat-pct-sub" class="metric-caption">Base: 0 válidas conferidas</span>
+        </div>
+        <div class="metric-card is-cyan">
+          <span class="metric-label">Meta 1ª Fase (40/80)</span>
+          <span id="stat-remaining" class="metric-value is-yellow">Faltam 39</span>
+          <span id="stat-goal-sub" class="metric-caption">Mínimo de 50% para 2ª fase</span>
+        </div>
+      </div>
+
+      <div class="approval-panel" aria-label="Indicador de aprovação na 1ª fase">
+        <div class="approval-top">
+          <span class="metric-label">Termômetro de Aprovação (1ª Fase)</span>
+          <span id="approval-badge" class="status-badge is-progress">Em andamento</span>
+        </div>
+        <div class="progress-track">
+          <div id="approval-bar" class="progress-fill"></div>
+          <div class="threshold-marker" title="Linha de corte: 40 acertos"></div>
+        </div>
+        <div class="approval-meta">
+          <span>0 pts</span>
+          <span>Corte OAB: 40 pts (50%)</span>
+          <span>80 pts</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Principal: Questão (esquerda) + Painel Lateral / Drawer (direita) -->
+    <main class="workspace">
+      <article id="question-panel" class="question-panel" aria-live="polite">
+        <div class="q-header">
+          <div class="q-meta-left">
+            <span id="q-number" class="q-number">Questão 01 / 80</span>
+            <span id="q-discipline" class="q-discipline">Ética Profissional</span>
+            <span id="q-status-tag" class="status-badge">Pendente</span>
+          </div>
+          <span id="q-corresp" class="q-corresp">Tipo 2: Q7 · Tipo 3: Q5 · Tipo 4: Q8</span>
+        </div>
+
+        <div id="q-excerpt-note" class="q-excerpt-note" hidden></div>
+        <div id="q-stem" class="q-stem"></div>
+
+        <div id="options-list" class="options-list" role="radiogroup" aria-label="Alternativas da questão"></div>
+
+        <div id="feedback-box" class="feedback-box" hidden>
+          <div id="feedback-title" class="feedback-title"></div>
+          <p id="feedback-body" class="feedback-body"></p>
+        </div>
+
+        <!-- Ações Desktop (no mobile, navegação principal fica na barra inferior fixa) -->
+        <div class="q-actions">
+          <div class="q-nav-group desktop-only">
+            <button type="button" id="btn-prev" class="btn">← Anterior</button>
+            <button type="button" id="btn-next" class="btn btn-cyan">Próxima →</button>
+          </div>
+          <div class="q-nav-group">
+            <button type="button" id="btn-check" class="btn btn-primary">Conferir Gabarito</button>
+            <button type="button" id="btn-clear-q" class="btn">Limpar</button>
+          </div>
+        </div>
+
+        <p class="kbd-hint desktop-only">Atalhos: <kbd>A</kbd>–<kbd>D</kbd> marcar · <kbd>Enter</kbd> conferir · <kbd>←</kbd>/<kbd>→</kbd> navegar</p>
+      </article>
+
+      <!-- Backdrop do Drawer Mobile -->
+      <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+      <!-- Sidebar no Desktop / Drawer deslizante no Mobile -->
+      <aside id="sidebar-drawer" class="sidebar-stack" aria-label="Painel de navegação, filtros e estatísticas">
+        <div class="drawer-header mobile-only">
+          <span class="drawer-title">Painel do Simulado</span>
+          <button type="button" id="btn-close-drawer" class="icon-btn" aria-label="Fechar painel">✕</button>
+        </div>
+
+        <!-- Controles & Modo -->
+        <section class="side-panel" aria-label="Configurações e filtros">
+          <h2 class="side-title">
+            <span>Filtros e Modo</span>
+            <span id="offline-pill" class="status-pill is-online">Online</span>
+          </h2>
+
+          <div class="field-group">
+            <label for="filter-discipline" class="field-label">Disciplina</label>
+            <select id="filter-discipline" class="neon-select">
+              <option value="ALL">Todas as Disciplinas (80)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Status</span>
+            <div class="chip-row" role="group" aria-label="Filtro por status">
+              <button type="button" class="chip active" data-status="ALL">Todas</button>
+              <button type="button" class="chip" data-status="UNANSWERED">Pendentes</button>
+              <button type="button" class="chip" data-status="CORRECT">Acertos</button>
+              <button type="button" class="chip" data-status="WRONG">Erros</button>
+            </div>
+          </div>
+
+          <div class="side-actions-grid">
+            <button type="button" id="btn-mode" class="btn btn-primary">Modo: Conferência</button>
+            <button type="button" id="btn-grade-all" class="btn btn-cyan">Corrigir Tudo</button>
+            <button type="button" id="btn-export" class="btn">Exportar .TXT</button>
+            <button type="button" id="btn-reset" class="btn btn-danger">Reiniciar</button>
+          </div>
+        </section>
+
+        <!-- Grade de 80 Questões -->
+        <section class="side-panel" aria-label="Navegação rápida pelas questões">
+          <h2 class="side-title">
+            <span>Grade de Questões</span>
+            <span id="grid-count-label" class="metric-label">80 exibidas</span>
+          </h2>
+          <div id="nav-grid" class="nav-grid"></div>
+          <div class="legend-row">
+            <span><span class="legend-dot dot-current"></span>Atual</span>
+            <span><span class="legend-dot dot-correct"></span>Acerto</span>
+            <span><span class="legend-dot dot-wrong"></span>Erro</span>
+            <span><span class="legend-dot dot-annulled"></span>Anulada (*)</span>
+          </div>
+        </section>
+
+        <!-- Desempenho por Disciplina -->
+        <section class="side-panel" aria-label="Desempenho por disciplina">
+          <h2 class="side-title">
+            <span>Por Disciplina</span>
+            <span class="metric-label">Acertos / Total</span>
+          </h2>
+          <div id="disc-list" class="disc-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>Fonte: Caderno Tipo 1 – Branca e Gabarito Definitivo · 47º Exame Unificado (CFOAB / FGV, 06/09/2026).</span>
+      <span id="save-status" class="save-pill">Salvo localmente</span>
+    </footer>
+  </div>
+
+  <!-- Barra de Navegação Inferior Fixa (somente Celular/Tablet) -->
+  <nav class="mobile-bottom-bar mobile-only" aria-label="Navegação rápida de questões">
+    <button type="button" id="m-btn-prev" class="m-nav-btn" aria-label="Questão anterior">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Anterior</span>
+    </button>
+    <button type="button" id="m-btn-check" class="m-nav-btn m-nav-primary">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <span id="m-check-label">Conferir</span>
+    </button>
+    <button type="button" id="m-btn-grid" class="m-nav-btn">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span id="m-grid-label">Q01/80</span>
+    </button>
+    <button type="button" id="m-btn-next" class="m-nav-btn m-nav-cyan" aria-label="Próxima questão">
+      <span>Próxima</span>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data/questions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
